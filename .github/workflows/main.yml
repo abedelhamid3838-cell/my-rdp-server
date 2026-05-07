@@ -1,0 +1,22 @@
+name: Windows-11-Base
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - name: Preparation
+        run: |
+          net user runneradmin MyWin11Pass@2026 /add
+          net localgroup administrators runneradmin /add
+          Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -name "fDenyTSConnections" -Value 0
+          Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+          
+      - name: Install-Apps
+        run: choco install googlechrome steam epicgameslauncher -y
+          
+      - name: Start-Connection
+        run: |
+          curl -L --output cf.exe https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe
+          ./cf.exe tunnel --url rdp://localhost:3389
+        continue-on-error: true
